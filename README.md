@@ -4,6 +4,7 @@
 
 ### *Next-Generation Indie Neon Arcade Experience*
 
+[![Play Online](https://img.shields.io/badge/Play%20Online-flpybrd.netlify.app-00f2fe?style=for-the-badge&logo=netlify&logoColor=white)](https://flpybrd.netlify.app/)
 [![GitHub Stars](https://img.shields.io/github/stars/wyzuk/flappy?style=for-the-badge&color=00f2fe&logo=github)](https://github.com/wyzuk/flappy)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ff2a7a.svg?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Mobile%20%7C%20Desktop-892cdc.svg?style=for-the-badge)](#)
@@ -16,7 +17,7 @@
 
 ---
 
-[🎮 Play Live Demo](#) • [✨ Key Features](#-features) • [🕹️ Controls](#-controls) • [🎨 Bird Skins](#-bird-skins) • [🌌 Parallax Worlds](#-worlds--themes) • [🛠️ Architecture](#-project-structure) • [👤 Credits](#-credits)
+[🌐 Play Live Online (flpybrd.netlify.app)](https://flpybrd.netlify.app/) • [✨ Key Features](#-features) • [🕹️ Controls](#-controls) • [🎨 Bird Skins](#-bird-skins) • [🌌 Parallax Worlds](#-worlds--themes) • [🛠️ Architecture](#-project-structure) • [👤 Credits](#-credits)
 
 ---
 
@@ -131,9 +132,17 @@ flappy/
 
 ---
 
+## 🌐 Play Online in Browser
+
+The game is deployed and live! You can instantly play Flappy Wyzuk from any desktop or mobile browser with zero installation:
+
+👉 **[https://flpybrd.netlify.app/](https://flpybrd.netlify.app/)**
+
+---
+
 ## 🚀 Installation & Local Development
 
-No heavy build tools or frameworks required. Run instantly in any modern browser:
+No heavy build tools or frameworks required. Run locally in any modern browser:
 
 ### Option 1: Direct File
 Simply open `index.html` in your favorite browser.
