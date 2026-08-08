@@ -8,25 +8,21 @@
     <meta name="author" content="Wyzuk">
     <meta name="theme-color" content="#0a0c16">
 
-    <!-- Open Graph / SEO -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Flappy Wyzuk – Premium Browser Game">
     <meta property="og:description" content="Experience modern arcade gaming with neon visuals, dynamic parallax worlds, customizable birds, and butter-smooth 60+ FPS gameplay.">
     <meta property="og:url" content="https://github.com/wyzuk/flappy">
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
-    <!-- Stylesheets & Favicon -->
     <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/glassmorphism.css">
     <link rel="stylesheet" href="css/animations.css">
 </head>
 <body>
-    <!-- Background Ambient Glow & Star Canvas for Menu -->
     <div class="ambient-glow-wrapper">
         <div class="ambient-orb orb-1"></div>
         <div class="ambient-orb orb-2"></div>
@@ -35,16 +31,13 @@
         <div class="light-ray ray-2"></div>
     </div>
 
-    <!-- Main Game Container -->
     <main id="app-container" class="app-container">
         
-        <!-- Canvas Stage -->
         <div id="game-stage" class="game-stage">
             <canvas id="game-canvas"></canvas>
             <div id="screen-shake-layer" class="screen-shake-layer"></div>
         </div>
 
-        <!-- In-Game In-Flight HUD -->
         <header id="game-hud" class="game-hud hidden" aria-label="Game HUD">
             <div class="hud-top-bar">
                 <div class="hud-left">
@@ -85,7 +78,6 @@
                 </div>
             </div>
 
-            <!-- Get Ready / Tap to Flap Hint -->
             <div id="hud-ready-hint" class="hud-ready-hint animate-pulse-gentle">
                 <div class="hint-icon-wrapper">
                     <svg class="hint-tap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -97,7 +89,6 @@
             </div>
         </header>
 
-        <!-- Mobile Touch Jump Controller Button -->
         <div id="mobile-jump-controls" class="mobile-jump-controls hidden" aria-label="Mobile Jump Control">
             <button id="mobile-jump-btn" class="mobile-jump-btn glass-touch-button" aria-label="Jump Flap">
                 <span class="jump-ripple-container"></span>
@@ -110,12 +101,8 @@
             </button>
         </div>
 
-        <!-- ================= UI OVERLAYS & SCREENS ================= -->
-
-        <!-- 1. MAIN LANDING MENU -->
         <section id="screen-main-menu" class="ui-screen active" aria-label="Main Menu">
             <div class="menu-content-wrapper">
-                <!-- Branding Header -->
                 <div class="menu-branding">
                     <div class="creator-badge animate-float-slow">
                         <span class="badge-dot"></span>
@@ -128,7 +115,6 @@
                     <p class="game-tagline">Next-Gen Neon Arcade Flapper</p>
                 </div>
 
-                <!-- Live Character Preview Showcase -->
                 <div class="menu-hero-card glass-panel" id="hero-preview-card">
                     <div class="hero-preview-stage">
                         <canvas id="menu-bird-preview-canvas" width="160" height="130"></canvas>
@@ -139,7 +125,6 @@
                     </div>
                 </div>
 
-                <!-- Primary Action Buttons -->
                 <div class="menu-action-buttons">
                     <button id="btn-play" class="btn btn-primary btn-glow btn-large">
                         <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
@@ -180,7 +165,6 @@
                     </div>
                 </div>
 
-                <!-- Footer GitHub & Credits Links -->
                 <footer class="menu-footer">
                     <a href="https://github.com/wyzuk/flappy" target="_blank" rel="noopener noreferrer" class="footer-link glass-pill-btn" title="View Repository on GitHub">
                         <svg class="github-icon-svg" viewBox="0 0 24 24" fill="currentColor">
@@ -200,7 +184,6 @@
             </div>
         </section>
 
-        <!-- 2. BIRD SELECTION MODAL -->
         <section id="modal-birds" class="ui-modal" aria-hidden="true" role="dialog" aria-label="Select Bird Character">
             <div class="modal-backdrop"></div>
             <div class="modal-container glass-modal-card">
@@ -215,7 +198,6 @@
                 </header>
 
                 <div class="bird-selection-body">
-                    <!-- Dynamic Bird Grid -->
                     <div id="birds-grid-container" class="birds-grid"></div>
                 </div>
 
@@ -228,7 +210,6 @@
             </div>
         </section>
 
-        <!-- 3. BACKGROUND THEME SELECTION MODAL -->
         <section id="modal-themes" class="ui-modal" aria-hidden="true" role="dialog" aria-label="Select World Theme">
             <div class="modal-backdrop"></div>
             <div class="modal-container glass-modal-card">
@@ -243,7 +224,6 @@
                 </header>
 
                 <div class="themes-selection-body">
-                    <!-- Dynamic Theme Cards Grid -->
                     <div id="themes-grid-container" class="themes-grid"></div>
                 </div>
 
@@ -256,7 +236,6 @@
             </div>
         </section>
 
-        <!-- 4. HIGH SCORE & STATS MODAL -->
         <section id="modal-leaderboard" class="ui-modal" aria-hidden="true" role="dialog" aria-label="High Score and Stats">
             <div class="modal-backdrop"></div>
             <div class="modal-container glass-modal-card">
@@ -310,7 +289,6 @@
             </div>
         </section>
 
-        <!-- 5. SETTINGS MODAL -->
         <section id="modal-settings" class="ui-modal" aria-hidden="true" role="dialog" aria-label="Game Settings">
             <div class="modal-backdrop"></div>
             <div class="modal-container glass-modal-card">
@@ -325,7 +303,6 @@
                 </header>
 
                 <div class="settings-body">
-                    <!-- Audio Settings -->
                     <div class="setting-group glass-panel">
                         <h3 class="setting-group-title">Audio & Sound Synthesizer</h3>
                         
@@ -357,7 +334,6 @@
                         </div>
                     </div>
 
-                    <!-- Visual Polish Settings -->
                     <div class="setting-group glass-panel">
                         <h3 class="setting-group-title">Visual Polish & FX</h3>
 
@@ -391,7 +367,6 @@
                         </div>
                     </div>
 
-                    <!-- Controls Reference -->
                     <div class="setting-group glass-panel">
                         <h3 class="setting-group-title">Control Mapping</h3>
                         <div class="control-key-list">
@@ -409,7 +384,6 @@
             </div>
         </section>
 
-        <!-- 6. CREDITS & REPOSITORY MODAL -->
         <section id="modal-credits" class="ui-modal" aria-hidden="true" role="dialog" aria-label="Game Credits and Repository">
             <div class="modal-backdrop"></div>
             <div class="modal-container glass-modal-card">
@@ -464,7 +438,6 @@
             </div>
         </section>
 
-        <!-- 7. PAUSE MENU OVERLAY -->
         <section id="screen-pause-menu" class="ui-screen" aria-label="Pause Menu">
             <div class="pause-card glass-modal-card animate-scale-up">
                 <div class="pause-header">
@@ -510,10 +483,8 @@
             </div>
         </section>
 
-        <!-- 8. GAME OVER OVERLAY -->
         <section id="screen-game-over" class="ui-screen" aria-label="Game Over Screen">
             <div class="game-over-card glass-modal-card animate-slide-in-up">
-                <!-- New High Score Banner -->
                 <div id="game-over-new-best-badge" class="new-best-ribbon hidden animate-bounce-gentle">
                     <span class="ribbon-sparkle">✨</span>
                     <span>NEW PERSONAL BEST!</span>
@@ -525,7 +496,6 @@
                     <h2 class="game-over-title">Flight Summary</h2>
                 </header>
 
-                <!-- Score Showcase Card -->
                 <div class="game-over-scoreboard glass-panel">
                     <div class="score-display-item">
                         <span class="score-lbl">FINAL SCORE</span>
@@ -547,7 +517,6 @@
                     </div>
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="game-over-actions">
                     <button id="btn-play-again" class="btn btn-primary btn-large btn-glow">
                         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
@@ -566,7 +535,6 @@
                     </div>
                 </div>
 
-                <!-- Footer Branding -->
                 <footer class="game-over-footer">
                     <div class="footer-brand-item">
                         <span>Made by <strong>Wyzuk</strong></span>
@@ -579,12 +547,10 @@
             </div>
         </section>
 
-        <!-- Notification Toast -->
         <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     </main>
 
-    <!-- Game Scripts (Modular ES6 Architecture) -->
     <script src="js/storage.js"></script>
     <script src="js/audio.js"></script>
     <script src="js/particles.js"></script>
