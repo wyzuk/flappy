@@ -13,7 +13,6 @@ const AudioManager = (() => {
     let musicTimer = null;
     let currentChordIndex = 0;
 
-    // Ambient chords (warm synth pads)
     const ambientChords = [
         [220, 277.18, 329.63, 440], // A Major
         [174.61, 220, 261.63, 349.23], // F Major
@@ -67,7 +66,6 @@ const AudioManager = (() => {
         }
     }
 
-    /* ================= PROCEDURAL SFX ================= */
 
     function playJump() {
         ensureContext();
@@ -101,7 +99,6 @@ const AudioManager = (() => {
         if (!audioCtx || !sfxGain) return;
         const now = audioCtx.currentTime;
 
-        // Chime tone 1
         const osc1 = audioCtx.createOscillator();
         const gain1 = audioCtx.createGain();
         osc1.type = 'triangle';
@@ -116,7 +113,6 @@ const AudioManager = (() => {
         osc1.start(now);
         osc1.stop(now + 0.26);
 
-        // Harmonic shimmer tone 2
         const osc2 = audioCtx.createOscillator();
         const gain2 = audioCtx.createGain();
         osc2.type = 'sine';
@@ -135,7 +131,6 @@ const AudioManager = (() => {
         if (!audioCtx || !sfxGain) return;
         const now = audioCtx.currentTime;
 
-        // Low impact thud
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -150,7 +145,6 @@ const AudioManager = (() => {
         osc.start(now);
         osc.stop(now + 0.31);
 
-        // Filtered noise pop
         const bufferSize = audioCtx.sampleRate * 0.12;
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -224,7 +218,6 @@ const AudioManager = (() => {
         osc.stop(now + 0.05);
     }
 
-    /* ================= PROCEDURAL SYNTH AMBIENCE ================= */
 
     function playAmbientPad(chord) {
         if (!audioCtx || !musicGain || !isMusicPlaying) return;

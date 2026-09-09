@@ -33,7 +33,6 @@ class GameEngine {
         this.particles.setDensity(data.settings.particleDensity);
         this.particles.setWeather(this.currentTheme.weather, this.renderer.width, this.renderer.height);
 
-        // Bind UI callbacks
         UIManager.init({
             onStartGame: () => this.prepareGame(),
             onFlapAction: () => this.handleFlapAction(),
@@ -53,7 +52,6 @@ class GameEngine {
         this.bindInputEvents();
         window.addEventListener('resize', () => this.handleResize());
 
-        // Launch Game Loop
         requestAnimationFrame((time) => this.gameLoop(time));
     }
 
@@ -63,7 +61,6 @@ class GameEngine {
     }
 
     bindInputEvents() {
-        // Keyboard Controls
         window.addEventListener('keydown', (e) => {
             if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                 e.preventDefault();
@@ -81,14 +78,12 @@ class GameEngine {
             }
         });
 
-        // Mouse Click Controls on Game Stage
         this.canvas.addEventListener('mousedown', (e) => {
             if (e.button === 0) { // Left click
                 this.handleFlapAction();
             }
         });
 
-        // Touch Tap Controls on Canvas
         this.canvas.addEventListener('touchstart', (e) => {
             e.preventDefault();
             this.handleFlapAction();
@@ -172,7 +167,6 @@ class GameEngine {
 
         const isPlaying = (this.gameState === 'PLAYING');
 
-        // Update Physics
         if (this.gameState === 'PLAYING' || this.gameState === 'READY' || this.gameState === 'MENU') {
             const result = this.physics.update(this.renderer.width, this.renderer.height, isPlaying);
 
@@ -188,15 +182,12 @@ class GameEngine {
             }
         }
 
-        // Continual trail during play
         if (this.gameState === 'PLAYING') {
             this.particles.emitBirdTrail(this.physics.bird.x - 12, this.physics.bird.y, this.currentBird.primaryColor, this.currentBird.trailType);
         }
 
-        // Update Particle Systems
         this.particles.update(this.renderer.width, this.renderer.height);
 
-        // Render Canvas Scene
         this.renderer.render(
             this.physics,
             this.particles,
@@ -209,7 +200,6 @@ class GameEngine {
     }
 }
 
-// Boot application upon DOM ready
 window.addEventListener('DOMContentLoaded', () => {
     window.FlappyApp = new GameEngine();
 });

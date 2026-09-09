@@ -5,7 +5,6 @@
  */
 
 const UIManager = (() => {
-    // DOM Elements
     const screenMainMenu = document.getElementById('screen-main-menu');
     const screenPauseMenu = document.getElementById('screen-pause-menu');
     const screenGameOver = document.getElementById('screen-game-over');
@@ -13,14 +12,12 @@ const UIManager = (() => {
     const mobileJumpControls = document.getElementById('mobile-jump-controls');
     const mobileJumpBtn = document.getElementById('mobile-jump-btn');
 
-    // Modals
     const modalBirds = document.getElementById('modal-birds');
     const modalThemes = document.getElementById('modal-themes');
     const modalLeaderboard = document.getElementById('modal-leaderboard');
     const modalSettings = document.getElementById('modal-settings');
     const modalCredits = document.getElementById('modal-credits');
 
-    // HUD items
     const hudCurrentScore = document.getElementById('hud-current-score');
     const hudBestScore = document.getElementById('hud-best-score');
     const hudDiffProgress = document.getElementById('hud-diff-progress');
@@ -30,12 +27,10 @@ const UIManager = (() => {
     const soundOnIcon = btnQuickMute.querySelector('.sound-on-icon');
     const soundOffIcon = btnQuickMute.querySelector('.sound-off-icon');
 
-    // Menu Previews
     const menuBirdPreviewCanvas = document.getElementById('menu-bird-preview-canvas');
     const menuSelectedBirdName = document.getElementById('menu-selected-bird-name');
     const menuSelectedThemeName = document.getElementById('menu-selected-theme-name');
 
-    // Game Over items
     const gameOverFinalScore = document.getElementById('game-over-final-score');
     const gameOverHighScore = document.getElementById('game-over-high-score');
     const gameOverNewBestBadge = document.getElementById('game-over-new-best-badge');
@@ -43,11 +38,9 @@ const UIManager = (() => {
     const medalIcon = document.getElementById('medal-icon');
     const medalName = document.getElementById('medal-name');
 
-    // Pause items
     const pauseScoreVal = document.getElementById('pause-score-val');
     const pauseBestVal = document.getElementById('pause-best-val');
 
-    // Settings inputs
     const settingMasterSound = document.getElementById('setting-master-sound');
     const settingSfxVolume = document.getElementById('setting-sfx-volume');
     const valSfxVol = document.getElementById('val-sfx-vol');
@@ -56,7 +49,6 @@ const UIManager = (() => {
     const settingParticleDensity = document.getElementById('setting-particle-density');
     const settingReducedMotion = document.getElementById('setting-reduced-motion');
 
-    // Stats elements
     const statsBestScoreDisplay = document.getElementById('stats-best-score-display');
     const statTotalGames = document.getElementById('stat-total-games');
     const statTotalFlaps = document.getElementById('stat-total-flaps');
@@ -64,14 +56,12 @@ const UIManager = (() => {
     const statRankTier = document.getElementById('stat-rank-tier');
     const btnResetStats = document.getElementById('btn-reset-stats');
 
-    // Selection Containers
     const birdsGridContainer = document.getElementById('birds-grid-container');
     const birdDetailDesc = document.getElementById('bird-detail-desc');
     const themesGridContainer = document.getElementById('themes-grid-container');
     const themeDetailDesc = document.getElementById('theme-detail-desc');
     const toastContainer = document.getElementById('toast-container');
 
-    // Callbacks to Game Controller
     let onStartGameCb = null;
     let onFlapActionCb = null;
     let onPauseGameCb = null;
@@ -126,13 +116,11 @@ const UIManager = (() => {
     }
 
     function bindEvents() {
-        // Play Button
         document.getElementById('btn-play').addEventListener('click', () => {
             AudioManager.playClick();
             if (onStartGameCb) onStartGameCb();
         });
 
-        // Navigation to Modals
         document.getElementById('btn-open-birds').addEventListener('click', () => openModal(modalBirds));
         document.getElementById('btn-open-themes').addEventListener('click', () => openModal(modalThemes));
         document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
@@ -142,7 +130,6 @@ const UIManager = (() => {
         document.getElementById('btn-open-settings').addEventListener('click', () => openModal(modalSettings));
         document.getElementById('btn-open-credits').addEventListener('click', () => openModal(modalCredits));
 
-        // Generic Modal Close Buttons
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const modalId = btn.getAttribute('data-close-modal');
@@ -155,7 +142,6 @@ const UIManager = (() => {
             });
         });
 
-        // Modal Backdrop clicks
         document.querySelectorAll('.modal-backdrop').forEach(bd => {
             bd.addEventListener('click', (e) => {
                 const modal = bd.closest('.ui-modal');
@@ -163,7 +149,6 @@ const UIManager = (() => {
             });
         });
 
-        // In-Game Quick HUD
         btnQuickMute.addEventListener('click', () => {
             const data = StorageManager.get();
             const newState = !data.settings.masterSound;
@@ -178,7 +163,6 @@ const UIManager = (() => {
             if (onPauseGameCb) onPauseGameCb();
         });
 
-        // Pause Menu Actions
         document.getElementById('btn-resume-game').addEventListener('click', () => {
             AudioManager.playClick();
             if (onResumeGameCb) onResumeGameCb();
@@ -199,7 +183,6 @@ const UIManager = (() => {
             if (onReturnMenuCb) onReturnMenuCb();
         });
 
-        // Game Over Actions
         document.getElementById('btn-play-again').addEventListener('click', () => {
             AudioManager.playClick();
             if (onRestartGameCb) onRestartGameCb();
@@ -214,14 +197,12 @@ const UIManager = (() => {
             handleShareScore();
         });
 
-        // Reset Stats
         btnResetStats.addEventListener('click', () => {
             StorageManager.resetStats();
             updateStatsModal();
             showToast('Flight statistics reset!');
         });
 
-        // Mobile Jump Button with Touch Ripple
         mobileJumpBtn.addEventListener('touchstart', (e) => {
             e.preventDefault();
             createRipple(e, mobileJumpBtn);
@@ -233,7 +214,6 @@ const UIManager = (() => {
             if (onFlapActionCb) onFlapActionCb();
         });
 
-        // Settings Listeners
         settingMasterSound.addEventListener('change', (e) => {
             StorageManager.updateSettings({ masterSound: e.target.checked });
             AudioManager.applySettings();

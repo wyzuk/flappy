@@ -159,7 +159,6 @@ class ParticleEngine {
     }
 
     update(width, height) {
-        // Update regular FX particles
         for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
             p.x += p.vx;
@@ -173,7 +172,6 @@ class ParticleEngine {
             }
         }
 
-        // Update Weather
         if (this.currentWeather === 'rain') {
             this.weatherParticles.forEach(p => {
                 p.x += p.speedX;
@@ -216,7 +214,6 @@ class ParticleEngine {
     }
 
     render(ctx) {
-        // Render Weather
         if (this.currentWeather === 'rain') {
             ctx.save();
             ctx.strokeStyle = 'rgba(160, 210, 255, 0.45)';
@@ -262,7 +259,6 @@ class ParticleEngine {
             ctx.restore();
         }
 
-        // Render Particles
         ctx.save();
         for (let i = 0; i < this.particles.length; i++) {
             const p = this.particles[i];

@@ -140,7 +140,6 @@ const BackgroundsManager = (() => {
     function renderParallax(ctx, theme, width, height, scrollX, groundHeight) {
         ctx.save();
 
-        // 1. Draw Sky Gradient
         const skyGrad = ctx.createLinearGradient(0, 0, 0, height - groundHeight);
         theme.skyColors.forEach((col, idx) => {
             skyGrad.addColorStop(idx / (theme.skyColors.length - 1), col);
@@ -148,9 +147,7 @@ const BackgroundsManager = (() => {
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, width, height - groundHeight);
 
-        // 2. Specialized Thematic Layer Elements
         if (theme.id === 'sunset') {
-            // Synthwave Sun with blinds
             const sunY = (height - groundHeight) * 0.45;
             const sunR = Math.min(width, height) * 0.22;
             const sunGrad = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
@@ -162,7 +159,6 @@ const BackgroundsManager = (() => {
             ctx.arc(width * 0.5, sunY, sunR, 0, Math.PI * 2);
             ctx.fill();
 
-            // Blinds cutouts
             ctx.fillStyle = theme.skyColors[1];
             for (let i = 0; i < 7; i++) {
                 const blindY = sunY + (i * (sunR / 7));
@@ -170,7 +166,6 @@ const BackgroundsManager = (() => {
                 ctx.fillRect(width * 0.5 - sunR, blindY, sunR * 2, h);
             }
         } else if (theme.id === 'space') {
-            // Stars
             ctx.fillStyle = '#ffffff';
             for (let i = 0; i < 60; i++) {
                 const x = ((i * 137.5) + (scrollX * 0.05)) % width;
@@ -181,7 +176,6 @@ const BackgroundsManager = (() => {
             }
             ctx.globalAlpha = 1.0;
         } else if (theme.id === 'mountains') {
-            // Aurora borealis wave
             ctx.save();
             ctx.globalAlpha = 0.35;
             const auroraGrad = ctx.createLinearGradient(0, 40, 0, 180);
@@ -201,7 +195,6 @@ const BackgroundsManager = (() => {
             ctx.restore();
         }
 
-        // 3. Distant Parallax Layer (Mountains / City / Big Dunes) - Speed: 0.12
         const distantOffset = (scrollX * 0.12) % width;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
         ctx.beginPath();
@@ -214,7 +207,6 @@ const BackgroundsManager = (() => {
         ctx.lineTo(width, height - groundHeight);
         ctx.fill();
 
-        // 4. Mid Parallax Layer (Trees / Buildings / Dunes) - Speed: 0.35
         const midOffset = (scrollX * 0.35) % 120;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
         for (let x = -midOffset; x < width + 120; x += 110) {
@@ -222,11 +214,9 @@ const BackgroundsManager = (() => {
             ctx.fillRect(x, height - groundHeight - h, 70, h);
         }
 
-        // 5. Ground Layer (Moving rapidly with game physics - Speed: 1.0)
         ctx.fillStyle = theme.groundColor;
         ctx.fillRect(0, height - groundHeight, width, groundHeight);
 
-        // Ground Top Accent Line
         ctx.strokeStyle = theme.pipeBorder;
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -234,7 +224,6 @@ const BackgroundsManager = (() => {
         ctx.lineTo(width, height - groundHeight);
         ctx.stroke();
 
-        // Moving ground detail stripes
         const stripeOffset = scrollX % 30;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
         for (let x = -stripeOffset; x < width + 30; x += 30) {

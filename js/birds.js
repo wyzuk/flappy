@@ -124,7 +124,6 @@ const BirdsManager = (() => {
         return BIRD_LIST;
     }
 
-    // Procedural Vector Sprite Renderer
     function drawBird(ctx, bird, x, y, angle = 0, flapPhase = 0, isDead = false) {
         ctx.save();
         ctx.translate(x, y);
@@ -132,7 +131,6 @@ const BirdsManager = (() => {
 
         const wingFlapOffset = Math.sin(flapPhase) * 6;
 
-        // Special Halo for Angel Bird
         if (bird.id === 'white') {
             ctx.save();
             ctx.strokeStyle = '#ffd166';
@@ -145,7 +143,6 @@ const BirdsManager = (() => {
             ctx.restore();
         }
 
-        // Special Horns for Emerald Dragon
         if (bird.id === 'emerald') {
             ctx.fillStyle = '#059669';
             ctx.beginPath();
@@ -155,7 +152,6 @@ const BirdsManager = (() => {
             ctx.fill();
         }
 
-        // Bird Body (Smooth Oval with Gradient)
         ctx.save();
         const bodyGrad = ctx.createRadialGradient(-2, -2, 2, 0, 0, 16);
         bodyGrad.addColorStop(0, bird.primaryColor);
@@ -167,7 +163,6 @@ const BirdsManager = (() => {
 
         ctx.beginPath();
         if (bird.id === 'pixel') {
-            // Retro 8-bit blocky bird
             ctx.fillRect(-15, -12, 28, 24);
         } else {
             ctx.ellipse(0, 0, 16, 13, 0, 0, Math.PI * 2);
@@ -175,22 +170,18 @@ const BirdsManager = (() => {
         }
         ctx.restore();
 
-        // Belly Patch
         ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.beginPath();
         ctx.ellipse(2, 4, 10, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eye
         ctx.save();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(8, -4, 5.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Pupil
         if (isDead) {
-            // X Eye on crash
             ctx.strokeStyle = '#111';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
@@ -211,7 +202,6 @@ const BirdsManager = (() => {
             ctx.beginPath();
             ctx.arc(9, -4, 2.8, 0, Math.PI * 2);
             ctx.fill();
-            // Catchlight
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.arc(10, -5, 1, 0, Math.PI * 2);
@@ -219,7 +209,6 @@ const BirdsManager = (() => {
         }
         ctx.restore();
 
-        // Beak
         ctx.fillStyle = bird.accentColor || '#fb5607';
         ctx.beginPath();
         ctx.moveTo(14, -2);
@@ -228,7 +217,6 @@ const BirdsManager = (() => {
         ctx.closePath();
         ctx.fill();
 
-        // Wing with Dynamic Flap Kinematics
         ctx.save();
         ctx.translate(-4, 0);
         ctx.fillStyle = bird.secondaryColor;
@@ -248,7 +236,6 @@ const BirdsManager = (() => {
         ctx.restore();
     }
 
-    // Render static preview on arbitrary canvas
     function renderPreview(canvas, birdId) {
         if (!canvas) return;
         const ctx = canvas.getContext('2d');

@@ -39,7 +39,6 @@ class GameRenderer {
 
         ctx.clearRect(0, 0, width, height);
 
-        // 1. Draw Parallax Background & Ground
         BackgroundsManager.renderParallax(
             ctx,
             currentTheme,
@@ -49,19 +48,14 @@ class GameRenderer {
             physics.groundHeight
         );
 
-        // 2. Draw Pipes
         this.renderPipes(ctx, physics.pipes, currentTheme, height, physics.groundHeight);
 
-        // 3. Draw High Score Marker Line (if approaching or surpassing)
         const highScore = StorageManager.get().highScore;
         if (highScore > 0 && physics.score < highScore + 5) {
-            // Draw subtle high score anticipation
         }
 
-        // 4. Render Weather & FX Particles
         particleEngine.render(ctx);
 
-        // 5. Draw Player Bird
         BirdsManager.drawBird(
             ctx,
             currentBird,
@@ -86,32 +80,26 @@ class GameRenderer {
             const bottomY = pipe.topHeight + pipe.gap;
             const bottomH = playableHeight - bottomY;
 
-            // Pipe Body Gradient
             const grad = ctx.createLinearGradient(x, 0, x + pipeWidth, 0);
             grad.addColorStop(0, theme.pipeGrad[0]);
             grad.addColorStop(0.5, '#ffffff33');
             grad.addColorStop(1, theme.pipeGrad[1]);
 
-            // Top Pipe Body
             ctx.fillStyle = grad;
             ctx.fillRect(x, 0, pipeWidth, topH - capHeight);
 
-            // Top Pipe Cap
             ctx.fillStyle = theme.pipeCap;
             ctx.strokeStyle = theme.pipeBorder;
             ctx.lineWidth = 2;
             ctx.fillRect(x - capOverhang, topH - capHeight, pipeWidth + capOverhang * 2, capHeight);
             ctx.strokeRect(x - capOverhang, topH - capHeight, pipeWidth + capOverhang * 2, capHeight);
 
-            // Bottom Pipe Cap
             ctx.fillRect(x - capOverhang, bottomY, pipeWidth + capOverhang * 2, capHeight);
             ctx.strokeRect(x - capOverhang, bottomY, pipeWidth + capOverhang * 2, capHeight);
 
-            // Bottom Pipe Body
             ctx.fillStyle = grad;
             ctx.fillRect(x, bottomY + capHeight, pipeWidth, bottomH - capHeight);
 
-            // Neon Highlights
             ctx.strokeStyle = theme.pipeBorder;
             ctx.lineWidth = 1.5;
             ctx.strokeRect(x, 0, pipeWidth, topH - capHeight);

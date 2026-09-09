@@ -42,7 +42,6 @@ class PhysicsEngine {
         this.pipes = [];
         this.passedPipes.clear();
 
-        // Spawn initial pipes
         const initialX = stageWidth + 120;
         this.spawnPipe(initialX, stageHeight);
         this.spawnPipe(initialX + this.pipeDistance, stageHeight);
@@ -50,7 +49,6 @@ class PhysicsEngine {
     }
 
     getDifficultyParams(score) {
-        // Natural smooth scaling
         const progress = Math.min(1, score / 45);
         const currentSpeed = this.baseSpeed + (this.maxSpeed - this.baseSpeed) * progress;
         const currentGap = this.basePipeGap - (this.basePipeGap - this.minPipeGap) * progress;
@@ -84,7 +82,6 @@ class PhysicsEngine {
 
     update(stageWidth, stageHeight, isPlaying = true) {
         if (!isPlaying) {
-            // Gentle idle hover in menu
             this.bird.flapPhase += 0.12;
             this.bird.y += Math.sin(this.bird.flapPhase) * 0.7;
             this.bird.angle = Math.sin(this.bird.flapPhase) * 0.08;
@@ -94,13 +91,11 @@ class PhysicsEngine {
         const { speed } = this.getDifficultyParams(this.score);
         this.scrollDistance += speed;
 
-        // Update Bird Kinematics
         this.bird.vy += this.gravity;
         this.bird.vy = Math.min(10, this.bird.vy); // Terminal velocity
         this.bird.y += this.bird.vy;
         this.bird.flapPhase += 0.25;
 
-        // Smooth rotation angle
         if (this.bird.vy < 0) {
             this.bird.angle = Math.max(-0.45, this.bird.vy * 0.07);
         } else {
@@ -109,7 +104,6 @@ class PhysicsEngine {
 
         let gameEvent = 'none';
 
-        // 1. Ground & Ceiling Collisions
         const floorY = stageHeight - this.groundHeight - this.bird.radius;
         if (this.bird.y >= floorY) {
             this.bird.y = floorY;
@@ -120,20 +114,17 @@ class PhysicsEngine {
             this.bird.vy = 0;
         }
 
-        // 2. Update Pipes
         const playableHeight = stageHeight - this.groundHeight;
 
         for (let i = this.pipes.length - 1; i >= 0; i--) {
             const pipe = this.pipes[i];
             pipe.x -= speed;
 
-            // Optional subtle oscillation at higher scores (>15)
             if (this.score >= 15) {
                 const osc = Math.sin(this.scrollDistance * 0.02 + pipe.oscillationOffset) * 15;
                 pipe.topHeight = Math.max(50, Math.min(playableHeight - pipe.gap - 50, pipe.initialY + osc));
             }
 
-            // Score check
             if (!pipe.passed && (pipe.x + this.pipeWidth) < this.bird.x) {
                 pipe.passed = true;
                 this.score++;
@@ -141,7 +132,6 @@ class PhysicsEngine {
                 gameEvent = 'score';
             }
 
-            // Precise Hitbox Collision with Forgiving Sub-pixel padding
             const hitboxMargin = 3.5;
             const bx = this.bird.x;
             const by = this.bird.y;
@@ -152,21 +142,17 @@ class PhysicsEngine {
             const topPipeBottom = pipe.topHeight;
             const bottomPipeTop = pipe.topHeight + pipe.gap;
 
-            // Check if bird is within pipe X bounds
             if (bx + br > pipeLeft && bx - br < pipeRight) {
-                // Check if hit top pipe OR bottom pipe
                 if (by - br < topPipeBottom || by + br > bottomPipeTop) {
                     return { event: 'crash' };
                 }
             }
 
-            // Remove off-screen pipes
             if (pipe.x + this.pipeWidth < -60) {
                 this.pipes.splice(i, 1);
             }
         }
 
-        // 3. Spawn New Pipe
         const lastPipe = this.pipes[this.pipes.length - 1];
         if (lastPipe && lastPipe.x < stageWidth) {
             this.spawnPipe(lastPipe.x + this.pipeDistance, stageHeight);
