@@ -1,0 +1,81 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+
+function load(save = {}) {
+    const localStorage = {
+        getItem() {
+            return JSON.stringify(save);
+        },
+        setItem(key, data) {
+            assert.equal(key, 'wyzuk_flappy_data_v1');
+            save = JSON.parse(data);
+        },
+    };
+    const files = ['storage', 'physics', 'catalog'].map((name) =>
+        fs.readFileSync(path.join(__dirname, '../js/', name + '.js'), 'utf8')
+    );
+    return vm.runInNewContext(files.join('\n') + '\n({ StorageManager, PhysicsEngine, birds, worlds })', {
+        localStorage,
+        window: { matchMedia: () => ({ matches: false }) },
+    });
+}
+
+test('existing saves retain settings and IDs when records are reset', () => {
+    const {
+        StorageManager: storage,
+        birds,
+        worlds,
+    } = load({
+        highScore: 8,
+        selectedBirdId: 'pink',
+        selectedThemeId: 'rain',
+        settings: { masterSound: false },
+    });
+    assert.equal(storage.updateHighScore(6), false);
+    assert.equal(storage.get().highScore, 8);
+    storage.resetStats();
+    const data = storage.loadData();
+    assert.equal(data.highScore, 0);
+    assert.ok(birds.some((b) => b.id === data.selectedBirdId));
+    assert.ok(worlds.some((w) => w.id === data.selectedThemeId));
+    assert.equal(data.settings.masterSound, false);
+    assert.equal(data.settings.sfxVolume, 80);
+});
+
+test('each gate scores once, including after moving gates activate', () => {
+    const { PhysicsEngine, StorageManager } = load();
+    const game = new PhysicsEngine();
+    game.reset(1200, 700);
+    for (let i = 0; i < 5000 && game.score < 50; i++) {
+        const target = game.pipes.find((p) => p.x + game.pipeWidth > game.bird.x - 16);
+        game.bird.y = target.topHeight + target.gap / 2;
+        game.bird.vy = 0;
+        assert.notEqual(game.update(1200, 700).event, 'crash');
+    }
+    assert.equal(game.score, 50);
+    assert.equal(StorageManager.get().totalPipes, 50);
+    assert.equal(game.getDifficultyParams(50).gap, game.minPipeGap);
+});
+
+test('idle flight holds the gates, a flap lifts the bird and a collision ends flight', () => {
+    const { PhysicsEngine } = load();
+    const game = new PhysicsEngine();
+    game.reset(320, 700);
+    const pipe = game.pipes[0];
+    const start = pipe.x;
+    game.update(320, 700, false);
+    assert.equal(pipe.x, start);
+    game.flap();
+    const y = game.bird.y;
+    game.update(320, 700);
+    assert.ok(game.bird.y < y);
+    pipe.x = game.bird.x;
+    game.bird.y = 50;
+    assert.equal(game.update(320, 700).event, 'crash');
+    game.reset(320, 700);
+    game.bird.y = 699;
+    assert.equal(game.update(320, 700).event, 'crash');
+});

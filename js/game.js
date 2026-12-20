@@ -1,205 +1,211 @@
-/**
- * FLAPPY WYZUK - CORE GAME ENGINE & STATE MACHINE
- * Author: Wyzuk (https://github.com/wyzuk)
- * Repository: https://github.com/wyzuk/flappy
- */
-
 class GameEngine {
     constructor() {
-        this.canvas = document.getElementById('game-canvas');
-        this.shakeLayer = document.getElementById('screen-shake-layer');
-
-        this.renderer = new GameRenderer(this.canvas, this.shakeLayer);
+        const data = StorageManager.loadData();
+        this.bird = birds.find((b) => b.id === data.selectedBirdId) || birds[0];
+        this.world = worlds.find((w) => w.id === data.selectedThemeId) || worlds[0];
+        this.renderer = new GameRenderer();
         this.physics = new PhysicsEngine();
         this.particles = new ParticleEngine();
-
-        this.gameState = 'MENU'; // 'MENU', 'READY', 'PLAYING', 'PAUSED', 'GAMEOVER'
-        this.currentBird = null;
-        this.currentTheme = null;
-
-        this.lastTime = 0;
-        this.isCrashAnimation = false;
-
-        this.init();
+        this.ui = new Interface(this);
+        this.time = 0;
+        this.last = 0;
+        this.pending = 0;
+        this.home();
+        this.renderer.select(this.bird, this.world);
+        this.ui.sync();
+        this.bind();
+        requestAnimationFrame((t) => this.loop(t));
     }
 
-    init() {
-        StorageManager.loadData();
-        const data = StorageManager.get();
-
-        this.currentBird = BirdsManager.getBird(data.selectedBirdId);
-        this.currentTheme = BackgroundsManager.getTheme(data.selectedThemeId);
-
-        this.particles.setDensity(data.settings.particleDensity);
-        this.particles.setWeather(this.currentTheme.weather, this.renderer.width, this.renderer.height);
-
-        UIManager.init({
-            onStartGame: () => this.prepareGame(),
-            onFlapAction: () => this.handleFlapAction(),
-            onPauseGame: () => this.pauseGame(),
-            onResumeGame: () => this.resumeGame(),
-            onRestartGame: () => this.restartGame(),
-            onReturnMenu: () => this.returnToMenu(),
-            onBirdChanged: (bird) => {
-                this.currentBird = bird;
-            },
-            onThemeChanged: (theme) => {
-                this.currentTheme = theme;
-                this.particles.setWeather(theme.weather, this.renderer.width, this.renderer.height);
-            }
-        });
-
-        this.bindInputEvents();
-        window.addEventListener('resize', () => this.handleResize());
-
-        requestAnimationFrame((time) => this.gameLoop(time));
+    setState(state) {
+        this.state = state;
+        this.dirty = true;
+        document.body.dataset.state = state;
+        $('#best').disabled = state !== 'menu';
+        $('#pause').setAttribute('aria-label', state === 'ready' ? 'Flight options' : 'Pause');
     }
 
-    handleResize() {
-        this.renderer.resize();
-        this.particles.setWeather(this.currentTheme.weather, this.renderer.width, this.renderer.height);
+    weather() {
+        this.dirty = true;
+        const { width, height } = this.renderer;
+        this.particles.setWeather(this.world.weather, width, height);
     }
 
-    bindInputEvents() {
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-                e.preventDefault();
-                this.handleFlapAction();
-            } else if (e.code === 'Escape' || e.code === 'KeyP') {
-                e.preventDefault();
-                if (this.gameState === 'PLAYING') this.pauseGame();
-                else if (this.gameState === 'PAUSED') this.resumeGame();
-            } else if (e.code === 'KeyM') {
-                e.preventDefault();
-                const currentMute = StorageManager.get().settings.masterSound;
-                StorageManager.updateSettings({ masterSound: !currentMute });
-                AudioManager.applySettings();
-                UIManager.showToast(!currentMute ? 'Audio Unmuted' : 'Audio Muted');
-            }
-        });
-
-        this.canvas.addEventListener('mousedown', (e) => {
-            if (e.button === 0) { // Left click
-                this.handleFlapAction();
-            }
-        });
-
-        this.canvas.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            this.handleFlapAction();
-        }, { passive: false });
+    choose(type, index) {
+        if (type === 'birds') {
+            this.bird = birds[index];
+            StorageManager.setSelectedBird(this.bird.id);
+        } else {
+            this.world = worlds[index];
+            StorageManager.setSelectedTheme(this.world.id);
+        }
+        this.renderer.select(this.bird, this.world);
+        this.ui.sync();
     }
 
-    prepareGame() {
+    cycle(direction) {
+        this.choose('birds', (birds.indexOf(this.bird) + direction + birds.length) % birds.length);
+    }
+
+    home() {
+        this.ui.close();
+        this.setState('menu');
+        this.renderer.resize(true);
+        this.physics.scrollDistance = 0;
+        this.particles.particles.length = 0;
+        this.weather();
+    }
+
+    ready() {
+        this.ui.close();
         AudioManager.ensureContext();
-        AudioManager.applySettings();
-        StorageManager.incrementGames();
-
+        this.setState('ready');
+        this.renderer.resize(false);
         this.physics.reset(this.renderer.width, this.renderer.height);
-        this.gameState = 'READY';
-        this.isCrashAnimation = false;
-
-        UIManager.showGameHud();
+        this.particles.particles.length = 0;
+        this.weather();
+        $('#score').textContent = 0;
     }
 
-    handleFlapAction() {
-        if (this.gameState === 'READY') {
-            this.gameState = 'PLAYING';
-            UIManager.hideReadyHint();
-            this.physics.flap();
-            AudioManager.playJump();
-            this.particles.emitBirdTrail(this.physics.bird.x, this.physics.bird.y, this.currentBird.primaryColor, this.currentBird.trailType);
-        } else if (this.gameState === 'PLAYING') {
-            this.physics.flap();
-            AudioManager.playJump();
-            this.particles.emitBirdTrail(this.physics.bird.x, this.physics.bird.y, this.currentBird.primaryColor, this.currentBird.trailType);
+    flap() {
+        if (this.state === 'ready') {
+            this.setState('playing');
+            StorageManager.incrementGames();
+        }
+        if (this.state !== 'playing') return;
+        this.physics.flap();
+        AudioManager.playJump();
+    }
+
+    pause() {
+        if (!['ready', 'playing'].includes(this.state)) return;
+        this.beforePause = this.state;
+        this.setState('paused');
+        this.ui.show('pause');
+    }
+
+    resume() {
+        this.ui.close();
+        this.setState(this.beforePause);
+        this.last = performance.now();
+    }
+
+    resize() {
+        const menu = this.state === 'menu';
+        const oldX = this.physics.bird.x;
+        this.renderer.resize(menu);
+        this.weather();
+        if (!menu) {
+            const x = Math.max(64, this.renderer.width * 0.25);
+            this.physics.bird.x = x;
+            for (const p of this.physics.pipes) p.x += x - oldX;
         }
     }
 
-    pauseGame() {
-        if (this.gameState !== 'PLAYING') return;
-        this.gameState = 'PAUSED';
-        UIManager.showPauseScreen(this.physics.score);
-    }
-
-    resumeGame() {
-        if (this.gameState !== 'PAUSED') return;
-        UIManager.hidePauseScreen();
-        this.gameState = 'PLAYING';
-    }
-
-    restartGame() {
-        this.prepareGame();
-    }
-
-    returnToMenu() {
-        this.gameState = 'MENU';
-        this.physics.reset(this.renderer.width, this.renderer.height);
-        UIManager.showMainMenu();
-    }
-
-    handleCrash() {
-        this.gameState = 'GAMEOVER';
-        this.isCrashAnimation = true;
-        AudioManager.playHit();
-
-        const state = StorageManager.get();
-        if (state.settings.screenShake) {
-            this.renderer.triggerScreenShake();
-        }
-
-        this.particles.emitCrashImpact(this.physics.bird.x, this.physics.bird.y);
-
-        const isNewBest = StorageManager.updateHighScore(this.physics.score);
-        if (isNewBest && this.physics.score > 0) {
-            AudioManager.playNewBest();
-            this.particles.emitConfetti(this.renderer.width, this.renderer.height);
-        }
-
-        setTimeout(() => {
-            UIManager.showGameOver(this.physics.score, isNewBest);
-        }, 700);
-    }
-
-    gameLoop(time) {
-        const dt = (time - this.lastTime) / 1000;
-        this.lastTime = time;
-
-        const isPlaying = (this.gameState === 'PLAYING');
-
-        if (this.gameState === 'PLAYING' || this.gameState === 'READY' || this.gameState === 'MENU') {
-            const result = this.physics.update(this.renderer.width, this.renderer.height, isPlaying);
-
-            if (result.event === 'crash') {
-                this.handleCrash();
-            } else if (result.event === 'score') {
-                AudioManager.playScore();
-                this.particles.emitScoreBurst(this.physics.bird.x, this.physics.bird.y - 20, this.currentBird.primaryColor);
-
-                const { progress } = this.physics.getDifficultyParams(this.physics.score);
-                const best = StorageManager.get().highScore;
-                UIManager.updateHudScores(this.physics.score, Math.max(best, this.physics.score), progress);
+    bind() {
+        window.addEventListener('resize', () => this.resize());
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && this.state === 'playing') this.pause();
+        });
+        window.addEventListener('pointerdown', (e) => {
+            if (e.button || this.ui.active || e.target.closest('button')) return;
+            this.flap();
+        });
+        $('#flap').onpointerdown = (e) => {
+            if (!e.button) this.flap();
+        };
+        $('#flap').onclick = (e) => {
+            if (!e.detail) this.flap();
+        };
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (this.ui.active) {
+                if (this.ui.active === 'pause' && e.code === 'KeyP') this.resume();
+                return;
             }
+            if (e.code === 'KeyM') this.ui.mute();
+            if (e.code === 'KeyP' || e.code === 'Escape') {
+                e.preventDefault();
+                this.pause();
+            }
+            if (this.state === 'menu' && ['ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                this.cycle(e.code === 'ArrowLeft' ? -1 : 1);
+            }
+            if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
+                if (e.code === 'Space' && e.target.closest('button:focus-visible') && this.state === 'menu')
+                    return;
+                e.preventDefault();
+                if (this.state === 'menu') this.ready();
+                else this.flap();
+            }
+        });
+    }
+
+    crash() {
+        this.setState('over');
+        const { bird, score } = this.physics;
+        this.newBest = StorageManager.updateHighScore(score);
+        $('#record').textContent = StorageManager.get().highScore;
+        AudioManager.playHit();
+        const s = this.ui.settings;
+        if (!s.reducedMotion) {
+            if (s.screenShake)
+                $('#stage').animate(
+                    [
+                        { transform: 'translateX(-5px)' },
+                        { transform: 'translateX(5px)' },
+                        { transform: 'translateX(0)' },
+                    ],
+                    { duration: 80, iterations: 3 }
+                );
+            this.particles.emitCrashImpact(bird.x, bird.y);
+            if (this.newBest) this.particles.emitConfetti(this.renderer.width, this.renderer.height);
         }
-
-        if (this.gameState === 'PLAYING') {
-            this.particles.emitBirdTrail(this.physics.bird.x - 12, this.physics.bird.y, this.currentBird.primaryColor, this.currentBird.trailType);
-        }
-
-        this.particles.update(this.renderer.width, this.renderer.height);
-
-        this.renderer.render(
-            this.physics,
-            this.particles,
-            this.currentBird,
-            this.currentTheme,
-            (this.gameState === 'GAMEOVER')
+        setTimeout(
+            () => {
+                this.ui.show('over');
+                if (this.newBest) AudioManager.playNewBest();
+            },
+            s.reducedMotion ? 0 : 490
         );
+    }
 
-        requestAnimationFrame((t) => this.gameLoop(t));
+    tick() {
+        if (this.state === 'paused') return;
+        this.time += 1 / 60;
+        const { width, height } = this.renderer;
+        const reduced = this.ui.settings.reducedMotion;
+        if (this.state === 'playing' || (this.state === 'ready' && !reduced)) {
+            const { event } = this.physics.update(width, height, this.state === 'playing');
+            const { bird, score } = this.physics;
+            if (event === 'crash') this.crash();
+            else if (event === 'score') {
+                AudioManager.playScore();
+                $('#score').textContent = score;
+                if (!reduced) this.particles.emitScoreBurst(bird.x, bird.y - 16, this.bird.primary);
+            }
+            if (!reduced && this.state === 'playing')
+                this.particles.emitBirdTrail(bird.x - 17, bird.y, this.bird.primary, 'spark');
+        }
+        if (!reduced) this.particles.update(width, height);
+    }
+
+    loop(now) {
+        // Simulate at the original 60 Hz even on high refresh rate displays.
+        this.pending += Math.min(100, Math.max(0, now - this.last));
+        this.last = now;
+        while (this.pending >= 1000 / 60) {
+            this.tick();
+            this.pending -= 1000 / 60;
+        }
+        const motion = !this.ui.settings.reducedMotion;
+        const moving = this.state === 'playing' || (motion && this.state !== 'paused');
+        if (this.dirty || moving) {
+            this.renderer.render(this.physics, this.particles, this.time, motion);
+            this.dirty = false;
+        }
+        requestAnimationFrame((t) => this.loop(t));
     }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-    window.FlappyApp = new GameEngine();
-});
+window.FlappyApp = new GameEngine();

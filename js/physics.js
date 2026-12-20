@@ -9,40 +9,38 @@ class PhysicsEngine {
         this.gravity = 0.36;
         this.jumpImpulse = -7.2;
         this.pipeWidth = 64;
-        this.basePipeGap = 150;
-        this.minPipeGap = 110;
-        this.baseSpeed = 2.4;
-        this.maxSpeed = 3.9;
-        this.pipeDistance = 250;
+        this.basePipeGap = 203;
+        this.minPipeGap = 148;
+        this.baseSpeed = 3.15;
+        this.maxSpeed = 4.65;
+        this.pipeDistance = 294;
 
         this.pipes = [];
-        this.passedPipes = new Set();
         this.bird = {
             x: 90,
             y: 200,
-            radius: 12,
+            radius: 16,
             vy: 0,
             angle: 0,
-            flapPhase: 0
+            flapPhase: 0,
         };
 
         this.score = 0;
         this.scrollDistance = 0;
-        this.groundHeight = 90;
+        this.groundHeight = 0;
     }
 
     reset(stageWidth, stageHeight) {
         this.score = 0;
         this.scrollDistance = 0;
-        this.bird.x = Math.max(80, stageWidth * 0.22);
+        this.bird.x = Math.max(64, stageWidth * 0.25);
         this.bird.y = stageHeight * 0.42;
         this.bird.vy = 0;
         this.bird.angle = 0;
         this.bird.flapPhase = 0;
         this.pipes = [];
-        this.passedPipes.clear();
 
-        const initialX = stageWidth + 120;
+        const initialX = this.bird.x + Math.min(440, stageWidth * 0.75);
         this.spawnPipe(initialX, stageHeight);
         this.spawnPipe(initialX + this.pipeDistance, stageHeight);
         this.spawnPipe(initialX + this.pipeDistance * 2, stageHeight);
@@ -61,16 +59,17 @@ class PhysicsEngine {
         const margin = 70;
         const minTop = margin;
         const maxTop = playableHeight - gap - margin;
-        const topHeight = Math.random() * (maxTop - minTop) + minTop;
+        const previous = this.pipes.at(-1)?.initialY ?? (playableHeight - gap) / 2;
+        const range = this.pipes.length ? 155 : 60;
+        const topHeight = Math.min(maxTop, Math.max(minTop, previous + (2 * Math.random() - 1) * range));
 
         this.pipes.push({
-            id: Math.random().toString(36).substr(2, 9),
             x: x,
             topHeight: topHeight,
             gap: gap,
             passed: false,
             initialY: topHeight,
-            oscillationOffset: Math.random() * Math.PI * 2
+            oscillationOffset: Math.random() * Math.PI * 2,
         });
     }
 
@@ -99,7 +98,7 @@ class PhysicsEngine {
         if (this.bird.vy < 0) {
             this.bird.angle = Math.max(-0.45, this.bird.vy * 0.07);
         } else {
-            this.bird.angle = Math.min(1.2, this.bird.vy * 0.1);
+            this.bird.angle = Math.min(1.2, this.bird.vy * 0.078);
         }
 
         let gameEvent = 'none';
@@ -125,7 +124,7 @@ class PhysicsEngine {
                 pipe.topHeight = Math.max(50, Math.min(playableHeight - pipe.gap - 50, pipe.initialY + osc));
             }
 
-            if (!pipe.passed && (pipe.x + this.pipeWidth) < this.bird.x) {
+            if (!pipe.passed && pipe.x + this.pipeWidth < this.bird.x) {
                 pipe.passed = true;
                 this.score++;
                 StorageManager.addPipes(1);

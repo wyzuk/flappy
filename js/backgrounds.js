@@ -1,246 +1,161 @@
-/**
- * FLAPPY WYZUK - MULTI-LAYER PARALLAX BACKGROUND WORLDS
- * Author: Wyzuk (https://github.com/wyzuk)
- * Repository: https://github.com/wyzuk/flappy
- */
-
-const BackgroundsManager = (() => {
-    const THEMES_LIST = [
-        {
-            id: 'sunny',
-            name: 'Sunny Sky',
-            desc: 'Crisp golden sunlight, fluffy rolling clouds, and emerald hills.',
-            weather: 'none',
-            skyColors: ['#0284c7', '#38bdf8', '#bae6fd'],
-            groundColor: '#15803d',
-            pipeGrad: ['#22c55e', '#16a34a'],
-            pipeCap: '#15803d',
-            pipeBorder: 'rgba(255, 255, 255, 0.4)'
-        },
-        {
-            id: 'sunset',
-            name: 'Sunset Synthwave',
-            desc: 'Retro 80s aesthetic sun, wireframe mountains, and neon grids.',
-            weather: 'none',
-            skyColors: ['#3b0764', '#c026d3', '#f43f5e', '#fbbf24'],
-            groundColor: '#180326',
-            pipeGrad: ['#ff2a7a', '#892cdc'],
-            pipeCap: '#00f2fe',
-            pipeBorder: 'rgba(0, 242, 254, 0.6)'
-        },
-        {
-            id: 'night',
-            name: 'Cyber City Night',
-            desc: 'Luminous neon skyscrapers, glowing windows, and moonlit skies.',
-            weather: 'none',
-            skyColors: ['#030712', '#0f172a', '#1e1b4b'],
-            groundColor: '#090d16',
-            pipeGrad: ['#00f2fe', '#0284c7'],
-            pipeCap: '#ff2a7a',
-            pipeBorder: 'rgba(255, 42, 122, 0.5)'
-        },
-        {
-            id: 'forest',
-            name: 'Enchanted Forest',
-            desc: 'Mystic ancient trees, lush mossy canopy, and glowing fireflies.',
-            weather: 'fireflies',
-            skyColors: ['#022c22', '#064e3b', '#065f46'],
-            groundColor: '#022c22',
-            pipeGrad: ['#059669', '#047857'],
-            pipeCap: '#a7f3d0',
-            pipeBorder: 'rgba(167, 243, 208, 0.4)'
-        },
-        {
-            id: 'mountains',
-            name: 'Alpine Aurora',
-            desc: 'Wavy northern aurora ribbons over snowy mountain peaks.',
-            weather: 'none',
-            skyColors: ['#090d16', '#064e3b', '#0369a1'],
-            groundColor: '#1e293b',
-            pipeGrad: ['#38bdf8', '#0284c7'],
-            pipeCap: '#a5f3fc',
-            pipeBorder: 'rgba(165, 243, 252, 0.6)'
-        },
-        {
-            id: 'ocean',
-            name: 'Deep Ocean',
-            desc: 'Subsurface sunbeams, coral reefs, and rising air bubbles.',
-            weather: 'bubbles',
-            skyColors: ['#082f49', '#0369a1', '#0284c7'],
-            groundColor: '#082f49',
-            pipeGrad: ['#06b6d4', '#0891b2'],
-            pipeCap: '#67e8f9',
-            pipeBorder: 'rgba(103, 232, 249, 0.5)'
-        },
-        {
-            id: 'pixel',
-            name: 'Retro Pixel World',
-            desc: 'Chiptune brick ground and retro block clouds.',
-            weather: 'none',
-            skyColors: ['#60a5fa', '#93c5fd', '#bfdbfe'],
-            groundColor: '#b45309',
-            pipeGrad: ['#84cc16', '#65a30d'],
-            pipeCap: '#4d7c0f',
-            pipeBorder: '#000000'
-        },
-        {
-            id: 'space',
-            name: 'Cosmic Space',
-            desc: 'Twinkling multi-layer starfield and distant glowing planets.',
-            weather: 'none',
-            skyColors: ['#000000', '#090a0f', '#17132a'],
-            groundColor: '#0a0a14',
-            pipeGrad: ['#892cdc', '#4c1d95'],
-            pipeCap: '#c084fc',
-            pipeBorder: 'rgba(192, 132, 252, 0.6)'
-        },
-        {
-            id: 'rain',
-            name: 'Rainy Cyberpunk',
-            desc: 'Wet asphalt reflections, misty skyline, and gentle rainfall.',
-            weather: 'rain',
-            skyColors: ['#0f172a', '#1e293b', '#334155'],
-            groundColor: '#090d16',
-            pipeGrad: ['#38bdf8', '#0284c7'],
-            pipeCap: '#f43f5e',
-            pipeBorder: 'rgba(244, 63, 94, 0.6)'
-        },
-        {
-            id: 'snow',
-            name: 'Winter Snowstorm',
-            desc: 'Cozy snowy pine village with falling snowflakes.',
-            weather: 'snow',
-            skyColors: ['#1e293b', '#334155', '#475569'],
-            groundColor: '#e2e8f0',
-            pipeGrad: ['#94a3b8', '#64748b'],
-            pipeCap: '#f8fafc',
-            pipeBorder: 'rgba(255, 255, 255, 0.8)'
-        },
-        {
-            id: 'desert',
-            name: 'Golden Desert',
-            desc: 'Rolling sunlit sand dunes and distant ancient pyramids.',
-            weather: 'none',
-            skyColors: ['#f59e0b', '#fbbf24', '#fde68a'],
-            groundColor: '#d97706',
-            pipeGrad: ['#b45309', '#92400e'],
-            pipeCap: '#fde68a',
-            pipeBorder: 'rgba(253, 230, 138, 0.6)'
-        }
-    ];
-
-    function getTheme(id) {
-        return THEMES_LIST.find(t => t.id === id) || THEMES_LIST[0];
-    }
-
-    function getAllThemes() {
-        return THEMES_LIST;
-    }
-
-    function renderParallax(ctx, theme, width, height, scrollX, groundHeight) {
-        ctx.save();
-
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, height - groundHeight);
-        theme.skyColors.forEach((col, idx) => {
-            skyGrad.addColorStop(idx / (theme.skyColors.length - 1), col);
+class Sky {
+    constructor() {
+        this.land = document.querySelector('#landscape');
+        this.ctx = document.querySelector('#sky').getContext('2d');
+        this.look = 0;
+        this.target = 0;
+        window.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'mouse') this.target = (e.clientX / innerWidth) * 2 - 1;
         });
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, width, height - groundHeight);
-
-        if (theme.id === 'sunset') {
-            const sunY = (height - groundHeight) * 0.45;
-            const sunR = Math.min(width, height) * 0.22;
-            const sunGrad = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
-            sunGrad.addColorStop(0, '#fef08a');
-            sunGrad.addColorStop(0.5, '#f43f5e');
-            sunGrad.addColorStop(1, '#a21caf');
-            ctx.fillStyle = sunGrad;
-            ctx.beginPath();
-            ctx.arc(width * 0.5, sunY, sunR, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = theme.skyColors[1];
-            for (let i = 0; i < 7; i++) {
-                const blindY = sunY + (i * (sunR / 7));
-                const h = 2 + i * 1.5;
-                ctx.fillRect(width * 0.5 - sunR, blindY, sunR * 2, h);
-            }
-        } else if (theme.id === 'space') {
-            ctx.fillStyle = '#ffffff';
-            for (let i = 0; i < 60; i++) {
-                const x = ((i * 137.5) + (scrollX * 0.05)) % width;
-                const y = ((i * 89.3)) % (height - groundHeight);
-                const size = (i % 3) + 1;
-                ctx.globalAlpha = 0.4 + (Math.sin(i + scrollX * 0.02) * 0.4);
-                ctx.fillRect(x < 0 ? x + width : x, y, size, size);
-            }
-            ctx.globalAlpha = 1.0;
-        } else if (theme.id === 'mountains') {
-            ctx.save();
-            ctx.globalAlpha = 0.35;
-            const auroraGrad = ctx.createLinearGradient(0, 40, 0, 180);
-            auroraGrad.addColorStop(0, 'rgba(0, 240, 144, 0.8)');
-            auroraGrad.addColorStop(0.5, 'rgba(0, 242, 254, 0.5)');
-            auroraGrad.addColorStop(1, 'transparent');
-            ctx.fillStyle = auroraGrad;
-            ctx.beginPath();
-            ctx.moveTo(0, 80);
-            for (let x = 0; x <= width; x += 30) {
-                const y = 80 + Math.sin((x + scrollX * 0.5) * 0.01) * 35;
-                ctx.lineTo(x, y);
-            }
-            ctx.lineTo(width, 0);
-            ctx.lineTo(0, 0);
-            ctx.fill();
-            ctx.restore();
-        }
-
-        const distantOffset = (scrollX * 0.12) % width;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-        ctx.beginPath();
-        ctx.moveTo(0, height - groundHeight);
-        for (let x = 0; x <= width + 100; x += 80) {
-            const worldX = x + distantOffset;
-            const hillH = 90 + Math.sin(worldX * 0.008) * 45;
-            ctx.lineTo(x, height - groundHeight - hillH);
-        }
-        ctx.lineTo(width, height - groundHeight);
-        ctx.fill();
-
-        const midOffset = (scrollX * 0.35) % 120;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-        for (let x = -midOffset; x < width + 120; x += 110) {
-            const h = 50 + Math.sin(x * 0.05) * 20;
-            ctx.fillRect(x, height - groundHeight - h, 70, h);
-        }
-
-        ctx.fillStyle = theme.groundColor;
-        ctx.fillRect(0, height - groundHeight, width, groundHeight);
-
-        ctx.strokeStyle = theme.pipeBorder;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, height - groundHeight);
-        ctx.lineTo(width, height - groundHeight);
-        ctx.stroke();
-
-        const stripeOffset = scrollX % 30;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        for (let x = -stripeOffset; x < width + 30; x += 30) {
-            ctx.beginPath();
-            ctx.moveTo(x, height - groundHeight);
-            ctx.lineTo(x + 15, height);
-            ctx.lineTo(x + 5, height);
-            ctx.lineTo(x - 10, height - groundHeight);
-            ctx.fill();
-        }
-
-        ctx.restore();
+        this.motes = Array.from({ length: 64 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            depth: Math.random(),
+            phase: Math.random() * 6.28,
+        }));
+        this.clouds = Array.from({ length: 3 }, () => this.cloud());
     }
 
-    return {
-        getTheme,
-        getAllThemes,
-        renderParallax
-    };
-})();
+    // Cache sunlight and shadow in cloud banks, then move them at different depths.
+    cloud() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 768;
+        canvas.height = 340;
+        const ctx = canvas.getContext('2d');
+        const puffs = Array.from({ length: 140 }, () => {
+            const x = Math.random() * 570 - 285;
+            const f = Math.sqrt(1 - Math.abs(x) / 285);
+            return { x: x + 384, y: 215 - Math.random() * 95 * f, r: 28 + Math.random() * 66 * f };
+        });
+        for (const { x, y, r } of puffs.sort((a, b) => a.y - b.y)) {
+            const g = ctx.createRadialGradient(x - r * 0.19, y - r * 0.46, 0, x, y, r);
+            g.addColorStop(0, 'rgba(255,255,251,.86)');
+            g.addColorStop(0.53, 'rgba(247,252,255,.71)');
+            g.addColorStop(0.8, 'rgba(188,217,249,.44)');
+            g.addColorStop(1, 'rgba(163,211,244,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+        }
+        return canvas;
+    }
+
+    atmosphere(t, drift, menu) {
+        const ctx = this.ctx,
+            w = this.w;
+        if (['sunny', 'snow', 'mountains', 'desert'].includes(this.world.id)) {
+            for (let i = 0; i < 6; i++) {
+                const near = i % 2;
+                const width = near ? 600 : 280;
+                const span = w + width;
+                const x =
+                    span -
+                    (((i / 6) * span + t * (6 + near * 11) + drift * (0.12 + near * 0.36)) % span) -
+                    width;
+                const y = (near ? 531 : 375) + 31 * Math.sin(i * 8 + t * 0.18);
+                ctx.globalAlpha = menu ? 0.23 : 0.56;
+                ctx.drawImage(this.clouds[i % 3], x, y, width, width * 0.44);
+            }
+        } else if (['space', 'night', 'sunset', 'rain'].includes(this.world.id)) {
+            // A short meteor crosses the upper sky once per cycle.
+            const phase = t % 7;
+            if (phase < 1.4) {
+                const x = w * (0.87 - phase * 0.46),
+                    y = 21 + phase * 137;
+                ctx.globalAlpha = Math.sin((phase * Math.PI) / 1.4);
+                const streak = ctx.createLinearGradient(x, y, x + 138, y - 54);
+                streak.addColorStop(0, 'white');
+                streak.addColorStop(1, '#8ee9ff00');
+                ctx.strokeStyle = streak;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + 138, y - 54);
+                ctx.stroke();
+            }
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    select(world) {
+        this.world = world;
+        const portrait = world.id === 'sunny' && innerWidth < innerHeight;
+        this.land.style.backgroundImage =
+            'url(assets/worlds/' + (portrait ? 'portrait' : world.id) + '.webp)';
+    }
+
+    resize(width, height) {
+        this.w = width;
+        this.h = height;
+        this.ctx.canvas.width = innerWidth;
+        this.ctx.canvas.height = innerHeight;
+        this.ctx.setTransform(innerHeight / height, 0, 0, innerHeight / height, 0, 0);
+        if (this.world) this.select(this.world);
+    }
+
+    draw(time, motion, distance, menu) {
+        const ctx = this.ctx,
+            w = this.w,
+            h = this.h;
+        const t = motion ? time : 0;
+        this.look += (this.target - this.look) * 0.044;
+        const pan = motion ? (menu ? this.look : Math.sin(distance * 0.00065)) : 0;
+        this.land.style.transform = 'translate(' + -pan * 1.4 + '%, ' + 0.75 * Math.sin(t * 0.41) + '%)';
+        ctx.clearRect(0, 0, w, h);
+        if (!menu) {
+            ctx.fillStyle = '#072d532e';
+            ctx.fillRect(0, 0, w, h);
+        }
+        const drift = motion ? distance : 0;
+        this.atmosphere(t, drift, menu);
+        if (['sunny', 'desert', 'forest', 'snow', 'mountains'].includes(this.world.id)) {
+            // A small flock follows a separate flight path behind the player.
+            for (let i = 0; i < 7; i++) {
+                const span = w + 170;
+                const x = ((((w * 0.78 + 120 + t * 9 - drift * 0.05) % span) + span) % span) - 120 + i * 14;
+                const y = h * 0.337 - Math.abs(3 - i) * 7 + 7 * Math.sin(t + i * 0.5);
+                const flap = 4 * Math.sin(t * 4 + i * 0.76);
+                ctx.strokeStyle = 'rgba(29,72,102,.62)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(x - 6, y - flap);
+                ctx.quadraticCurveTo(x - 2, y - 2, x, y + 1.4);
+                ctx.quadraticCurveTo(x + 3, y - 3, x + 6, y - flap - 1);
+                ctx.stroke();
+            }
+        }
+        for (const p of this.motes) {
+            const x = (((p.x * w - (t * 13 + drift * 0.21) * (0.35 + p.depth)) % w) + w) % w;
+            const y = (p.y * h + 7 * Math.sin(t + p.phase) + t * 3) % h;
+            ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 1.6 + p.phase);
+            ctx.fillStyle = p.depth > 0.6 ? '#fff6ae' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x, y, 0.7 + p.depth * 1.65, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (menu && this.world.id === 'sunny') {
+            // Leaves tumble at different depths across the two foreground edges.
+            for (let i = 0; i < 11; i++) {
+                const y = ((i * 137 + t * (17 + i)) % 770) - 35;
+                const x = w * (i % 2 ? 0.85 : 0.12) + Math.sin(i * 4 + t * 0.51) * w * 0.115 - pan * 21;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(i * 7 + t * 0.75);
+                const size = ((i % 4) + 1) * 1.65;
+                ctx.scale(size, size * (0.64 + 0.36 * Math.cos(i + t * 2.5)));
+                ctx.fillStyle = i % 2 ? '#99c534' : '#81b11e';
+                ctx.beginPath();
+                ctx.moveTo(-2, 0);
+                ctx.quadraticCurveTo(0.3, -2, 2, 0);
+                ctx.quadraticCurveTo(-0.3, 2, -2, 0);
+                ctx.fill();
+                ctx.fillStyle = '#cce75d';
+                ctx.beginPath();
+                ctx.moveTo(-2, 0);
+                ctx.quadraticCurveTo(0.3, -2, 2, 0);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+    }
+}

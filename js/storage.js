@@ -20,7 +20,7 @@ const StorageManager = (() => {
             ambientMusic: true,
             screenShake: true,
             particleDensity: 'high', // 'ultra', 'high', 'medium', 'low'
-            reducedMotion: false
+            reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
         }
     };
 
