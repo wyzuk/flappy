@@ -1,5 +1,5 @@
 /**
- * FLAPPY WYZUK - PROCEDURAL WEB AUDIO SYNTHESIZER
+ * FLAPPY WYZUK - BACKGROUND MUSIC AND SYNTHESIZED EFFECTS
  * Author: Wyzuk (https://github.com/wyzuk)
  * Repository: https://github.com/wyzuk/flappy
  */
@@ -8,9 +8,12 @@ const AudioManager = (() => {
     let audioCtx = null;
     let masterGain = null;
     let sfxGain = null;
+    const music = new Audio('assets/Angry Birds Theme Song.mp3');
+    music.loop = true;
+    music.preload = 'none';
     let musicGain = null;
-    let music = null;
     let state = 'menu';
+
     function init() {
         if (audioCtx) return;
         try {
@@ -20,12 +23,16 @@ const AudioManager = (() => {
 
             masterGain = audioCtx.createGain();
             sfxGain = audioCtx.createGain();
-            musicGain = audioCtx.createGain();
-
             sfxGain.connect(masterGain);
-            musicGain.connect(masterGain);
             masterGain.connect(audioCtx.destination);
 
+            // Local files can play directly but may be silenced by a Web Audio
+            // media source because browsers treat file URLs as opaque origins.
+            if (location.protocol !== 'file:') {
+                musicGain = audioCtx.createGain();
+                musicGain.gain.value = 0;
+                audioCtx.createMediaElementSource(music).connect(musicGain).connect(masterGain);
+            }
             applySettings();
         } catch (e) {
             console.warn('Web Audio API not supported', e);
@@ -46,21 +53,23 @@ const AudioManager = (() => {
         const enabled = masterSound && ambientMusic && musicVolume > 0 && !document.hidden;
         masterGain.gain.setTargetAtTime(masterSound ? 1 : 0, now, 0.012);
         sfxGain.gain.setTargetAtTime(sfxVolume * 0.004, now, 0.012);
-        musicGain.gain.setTargetAtTime(enabled ? musicVolume * 0.005 : 0, now, 0.018);
+        const duck = state === 'paused' ? 0.25 : state === 'over' ? 0.55 : 1;
+        const level = enabled ? Math.min(1, musicVolume / 100) * duck : 0;
+        if (musicGain) musicGain.gain.setTargetAtTime(level, now, 0.04);
+        else music.volume = level;
 
-        if (enabled && !music) {
-            music = new Cloudskip.Track(audioCtx, musicGain);
-            music.setState(state);
-            music.start();
-        } else if (!enabled && music) {
-            music.stop();
-            music = null;
+        if (!enabled) {
+            music.pause();
+        } else if (music.paused) {
+            music.play().catch((error) => {
+                if (error.name !== 'AbortError') console.warn('Music playback unavailable', error);
+            });
         }
     }
 
     function setState(next) {
         state = next;
-        music?.setState(state);
+        applySettings();
     }
 
     document.addEventListener('visibilitychange', applySettings);

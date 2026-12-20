@@ -48,7 +48,7 @@ test('existing saves retain settings and IDs when records are reset', () => {
 test('music volume defaults for older saves and mute toggles follow the live settings', () => {
     const { StorageManager: storage } = load({ settings: { sfxVolume: 45 } });
     const settings = storage.get().settings;
-    assert.equal(settings.musicVolume, 70);
+    assert.equal(settings.musicVolume, 10);
     storage.updateSettings({ masterSound: !settings.masterSound, musicVolume: 32 });
     assert.equal(settings.masterSound, false);
     storage.updateSettings({ masterSound: !settings.masterSound });
@@ -56,6 +56,13 @@ test('music volume defaults for older saves and mute toggles follow the live set
     const saved = storage.loadData().settings;
     assert.equal(saved.musicVolume, 32);
     assert.equal(saved.sfxVolume, 45);
+});
+
+test('the new recording starts quietly without raising an older muted volume', () => {
+    for (const [previous, expected] of [[70, 10], [5, 5], [0, 0]]) {
+        const { StorageManager: storage } = load({ settings: { musicVolume: previous } });
+        assert.equal(storage.get().settings.musicVolume, expected);
+    }
 });
 
 test('each gate scores once, including after moving gates activate', () => {

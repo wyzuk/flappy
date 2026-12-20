@@ -18,7 +18,8 @@ const StorageManager = (() => {
             masterSound: true,
             sfxVolume: 80,
             ambientMusic: true,
-            musicVolume: 70,
+            musicVolume: 10,
+            musicTrack: 'angry-birds',
             screenShake: true,
             particleDensity: 'high', // 'ultra', 'high', 'medium', 'low'
             reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -33,6 +34,11 @@ const StorageManager = (() => {
             if (raw) {
                 const parsed = JSON.parse(raw);
                 cachedData = { ...defaultData, ...parsed, settings: { ...defaultData.settings, ...parsed.settings } };
+                // The previous synthesized score was much quieter than this recording.
+                if (parsed.settings?.musicTrack !== defaultData.settings.musicTrack) {
+                    cachedData.settings.musicTrack = defaultData.settings.musicTrack;
+                    cachedData.settings.musicVolume = Math.min(cachedData.settings.musicVolume, defaultData.settings.musicVolume);
+                }
             } else {
                 cachedData = JSON.parse(JSON.stringify(defaultData));
             }
