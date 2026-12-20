@@ -18,6 +18,7 @@ const StorageManager = (() => {
             masterSound: true,
             sfxVolume: 80,
             ambientMusic: true,
+            musicVolume: 70,
             screenShake: true,
             particleDensity: 'high', // 'ultra', 'high', 'medium', 'low'
             reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -99,7 +100,8 @@ const StorageManager = (() => {
 
     function updateSettings(newSettings) {
         const data = get();
-        data.settings = { ...data.settings, ...newSettings };
+        // The UI holds this object between changes, including repeated mute toggles.
+        Object.assign(data.settings, newSettings);
         saveData();
     }
 

@@ -19,6 +19,7 @@ class GameEngine {
 
     setState(state) {
         this.state = state;
+        AudioManager.setState(state);
         this.dirty = true;
         document.body.dataset.state = state;
         $('#best').disabled = state !== 'menu';

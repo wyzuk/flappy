@@ -9,17 +9,8 @@ const AudioManager = (() => {
     let masterGain = null;
     let sfxGain = null;
     let musicGain = null;
-    let isMusicPlaying = false;
-    let musicTimer = null;
-    let currentChordIndex = 0;
-
-    const ambientChords = [
-        [220, 277.18, 329.63, 440], // A Major
-        [174.61, 220, 261.63, 349.23], // F Major
-        [196, 246.94, 293.66, 392], // G Major
-        [164.81, 196, 246.94, 329.63] // E Minor
-    ];
-
+    let music = null;
+    let state = 'menu';
     function init() {
         if (audioCtx) return;
         try {
@@ -50,23 +41,29 @@ const AudioManager = (() => {
 
     function applySettings() {
         if (!masterGain) return;
-        const state = StorageManager.get();
-        const masterEnabled = state.settings.masterSound;
-        const sfxVol = (state.settings.sfxVolume / 100) * 0.4;
-        const musicEnabled = state.settings.ambientMusic;
+        const { masterSound, sfxVolume, ambientMusic, musicVolume } = StorageManager.get().settings;
+        const now = audioCtx.currentTime;
+        const enabled = masterSound && ambientMusic && musicVolume > 0 && !document.hidden;
+        masterGain.gain.setTargetAtTime(masterSound ? 1 : 0, now, 0.012);
+        sfxGain.gain.setTargetAtTime(sfxVolume * 0.004, now, 0.012);
+        musicGain.gain.setTargetAtTime(enabled ? musicVolume * 0.005 : 0, now, 0.018);
 
-        masterGain.gain.setValueAtTime(masterEnabled ? 1 : 0, audioCtx ? audioCtx.currentTime : 0);
-        sfxGain.gain.setValueAtTime(sfxVol, audioCtx ? audioCtx.currentTime : 0);
-        musicGain.gain.setValueAtTime(musicEnabled && masterEnabled ? 0.12 : 0, audioCtx ? audioCtx.currentTime : 0);
-
-        if (musicEnabled && masterEnabled && !isMusicPlaying) {
-            startAmbientMusic();
-        } else if ((!musicEnabled || !masterEnabled) && isMusicPlaying) {
-            stopAmbientMusic();
+        if (enabled && !music) {
+            music = new Cloudskip.Track(audioCtx, musicGain);
+            music.setState(state);
+            music.start();
+        } else if (!enabled && music) {
+            music.stop();
+            music = null;
         }
     }
 
+    function setState(next) {
+        state = next;
+        music?.setState(state);
+    }
 
+    document.addEventListener('visibilitychange', applySettings);
     function playJump() {
         ensureContext();
         if (!audioCtx || !sfxGain) return;
@@ -175,7 +172,7 @@ const AudioManager = (() => {
         ensureContext();
         if (!audioCtx || !sfxGain) return;
         const now = audioCtx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        const notes = [587.33, 739.99, 880, 1174.66]; // D5, F#5, A5, D6
 
         notes.forEach((freq, idx) => {
             const time = now + idx * 0.08;
@@ -218,70 +215,15 @@ const AudioManager = (() => {
         osc.stop(now + 0.05);
     }
 
-
-    function playAmbientPad(chord) {
-        if (!audioCtx || !musicGain || !isMusicPlaying) return;
-        const now = audioCtx.currentTime;
-        const duration = 4.8;
-
-        chord.forEach((freq) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            const filter = audioCtx.createBiquadFilter();
-
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(600, now);
-            filter.frequency.linearRampToValueAtTime(1100, now + duration * 0.5);
-            filter.frequency.linearRampToValueAtTime(500, now + duration);
-
-            gain.gain.setValueAtTime(0, now);
-            gain.gain.linearRampToValueAtTime(0.04, now + 1.2);
-            gain.gain.linearRampToValueAtTime(0, now + duration);
-
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(musicGain);
-
-            osc.start(now);
-            osc.stop(now + duration + 0.1);
-        });
-    }
-
-    function scheduleNextChord() {
-        if (!isMusicPlaying) return;
-        const chord = ambientChords[currentChordIndex];
-        playAmbientPad(chord);
-        currentChordIndex = (currentChordIndex + 1) % ambientChords.length;
-        musicTimer = setTimeout(scheduleNextChord, 4500);
-    }
-
-    function startAmbientMusic() {
-        if (isMusicPlaying) return;
-        isMusicPlaying = true;
-        scheduleNextChord();
-    }
-
-    function stopAmbientMusic() {
-        isMusicPlaying = false;
-        if (musicTimer) {
-            clearTimeout(musicTimer);
-            musicTimer = null;
-        }
-    }
-
     return {
         init,
         ensureContext,
         applySettings,
+        setState,
         playJump,
         playScore,
         playHit,
         playNewBest,
         playClick,
-        startAmbientMusic,
-        stopAmbientMusic
     };
 })();

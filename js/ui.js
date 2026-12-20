@@ -61,6 +61,10 @@ class Interface {
                       ? Number(input.value)
                       : input.value;
             StorageManager.updateSettings({ [input.name]: value });
+            if (this.settings.masterSound) AudioManager.ensureContext();
+            if (input.name === 'ambientMusic') {
+                this.content.querySelector('[name=musicVolume]').disabled = !value;
+            }
             this.sync();
         };
         document.querySelectorAll('[data-panel]').forEach((button) => {
@@ -224,6 +228,11 @@ class Interface {
             Number(s.sfxVolume) +
             '"></label>' +
             toggle('ambientMusic', 'Music') +
+            '<label class="row">Music volume<input type="range" min="0" max="100" name="musicVolume" value="' +
+            Number(s.musicVolume) +
+            '"' +
+            (s.ambientMusic ? '' : ' disabled') +
+            '></label>' +
             toggle('screenShake', 'Camera shake') +
             toggle('reducedMotion', 'Reduce motion') +
             '<label class="row">Particles<select name="particleDensity">' +
